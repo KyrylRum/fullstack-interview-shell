@@ -1,0 +1,13 @@
+{
+  "id": "fullstack-prep",
+  "name": "Fullstack Prep",
+  "version": "0.1.0",
+  "tools": [
+    { "id": "flashcards", "title": "Карточки", "icon": "❏", "description": "Вопросы и ответы по всему стеку с отметками «знаю» и «повторить».", "page": "flashcards.html" },
+    { "id": "mock", "title": "Мок-интервью", "icon": "⏱", "description": "Случайные вопросы с таймером на каждый ответ.", "page": "mock.html" },
+    { "id": "plan", "title": "План", "icon": "☑", "description": "Дорожная карта подготовки с чек-листом тем.", "page": "plan.html" }
+  ],
+  "shells": [
+    { "id": "main", "title": "Fullstack Prep", "description": "Подготовка к собеседованию fullstack-инженера: карточки, мок-интервью и план.", "tools": ["flashcards", "mock", "plan", "core.notes"], "home": "flashcards" }
+  ]
+}

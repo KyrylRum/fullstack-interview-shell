@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>План</title>
+<link rel="stylesheet" href="lsh://kit/kit.css">
+<script src="data.js"></script>
+<style>
+  body { min-height: 100vh; padding: 28px clamp(16px, 5vw, 48px) 56px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { margin: 4px 0 4px; }
+  .lead { color: var(--ink-2); margin: 0 0 18px; }
+  .barwrap { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .bar { flex: 1; height: 8px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--pos); width: 0; transition: width .3s; }
+  .count { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink-3); }
+  .groups { display: flex; flex-direction: column; gap: 14px; }
+  .group { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .group h2 { font-size: var(--text-md); margin: 0; padding: 12px 16px; background: var(--bg-2);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .group h2 .c { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink-3); font-weight: 400; }
+  .item { display: flex; align-items: flex-start; gap: 11px; padding: 11px 16px; border-top: 1px solid var(--border); cursor: pointer; }
+  .item:first-of-type { border-top: none; }
+  .item:hover { background: var(--bg-2); }
+  .item input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--accent); flex: 0 0 auto; cursor: pointer; }
+  .item .t { font-size: var(--text-base); }
+  .item.done .t { color: var(--ink-3); text-decoration: line-through; }
+  .note { font-size: var(--text-sm); color: var(--ink-3); margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Fullstack Prep</p>
+  <h1>План подготовки</h1>
+  <p class="lead">Дорожная карта. Отмечай темы, которые знаешь уверенно.</p>
+
+  <div class="barwrap">
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+    <span class="count" id="count">0 / 0</span>
+  </div>
+  <div class="groups" id="groups"></div>
+  <p class="note">Отметки сохраняются в этом браузере.</p>
+</main>
+<script>
+(function () {
+  var D = window.FSP_DATA || { plan:[] };
+  var PLAN = D.plan || [];
+  var KEY = "fsp-checklist";
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function save(c){ try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(e){} }
+  var checklist = load();
+  function el(id){ return document.getElementById(id); }
+  function key(g,i){ return "p"+g+"-"+i; }
+
+  function render() {
+    var host = el("groups"); host.innerHTML = "";
+    var total=0, done=0;
+    PLAN.forEach(function (grp, gi) {
+      var gDone=0;
+      var box = document.createElement("div"); box.className="group";
+      var h = document.createElement("h2");
+      var title = document.createElement("span"); title.textContent = grp.group;
+      var cnt = document.createElement("span"); cnt.className="c";
+      h.appendChild(title); h.appendChild(cnt); box.appendChild(h);
+      grp.items.forEach(function (item, ii) {
+        total++; var k = key(gi, ii); var on = !!checklist[k];
+        if (on){ done++; gDone++; }
+        var row = document.createElement("label"); row.className="item"+(on?" done":"");
+        var cb = document.createElement("input"); cb.type="checkbox"; cb.checked=on;
+        var t = document.createElement("span"); t.className="t"; t.textContent=item;
+        cb.onchange = function () { if(cb.checked) checklist[k]=true; else delete checklist[k]; save(checklist); render(); };
+        row.appendChild(cb); row.appendChild(t); box.appendChild(row);
+      });
+      cnt.textContent = gDone + "/" + grp.items.length;
+      host.appendChild(box);
+    });
+    el("count").textContent = done + " / " + total;
+    el("bar").style.width = (total ? done/total*100 : 0) + "%";
+  }
+  window.addEventListener("storage", function (e){ if(e.key===KEY){ checklist = load(); render(); } });
+  render();
+})();
+</script>
+</body>
+</html>
